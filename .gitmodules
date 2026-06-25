@@ -1,0 +1,4 @@
+[submodule "whatsmeow"]
+	path = whatsmeow
+	url = https://github.com/PJKloppers/whatsmeow.git
+	branch = wa-engine-patch
