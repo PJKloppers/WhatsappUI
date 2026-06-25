@@ -6,7 +6,7 @@
 
 **One Mach-O binary. No Electron, no helper process, no sidecar.**
 
-![Platform](https://img.shields.io/badge/platform-macOS%2014%2B-blue)
+![Platform](https://img.shields.io/badge/platform-macOS%2026%2B-blue)
 ![UI](https://img.shields.io/badge/UI-SwiftUI-orange)
 ![Engine](https://img.shields.io/badge/engine-Go%201.25%20%2B%20whatsmeow-00ADD8)
 ![Design](https://img.shields.io/badge/design-Liquid%20Glass-9cf)
@@ -35,28 +35,44 @@ file is the only state on disk.
 - 🪟 **Native tri-column layout** — icon rail · chat list · conversation,
   following the macOS WhatsApp shape and Apple HIG.
 - 🧊 **Liquid Glass** — the floating navigation layer (rail, search, filter
-  chips, header controls, composer) uses `glassEffect` on macOS 26+ and falls
-  back to `.ultraThinMaterial` elsewhere.
-- 📅 **Events & RSVPs** — create and respond to WhatsApp events inline, with an
-  *Add to Calendar* action (powered by an event-response patch contributed
-  upstream — see [whatsmeow dependency](#whatsmeow-dependency)).
+  chips, header controls, composer) uses macOS 26's `glassEffect` /
+  `GlassEffectContainer`.
+- 📅 **Events & RSVPs** — create and respond to WhatsApp events inline, and add
+  any event straight to **Apple Calendar** (EventKit) with one tap. Powered by
+  an event-response patch contributed upstream — see
+  [whatsmeow dependency](#whatsmeow-dependency).
 - 📍 **Location** — send a live map pin via a built-in MapKit picker; received
   pins render as interactive maps.
-- 🎙️ **Voice notes** — record from the mic, transcode to Opus/Ogg, send as a
-  native PTT message.
-- 🎬 **Inline media** — images and stickers inline; videos play inline and pop
-  out to system **Picture-in-Picture**; YouTube and Apple Music links stream
-  inline.
-- 👤 **System Contacts integration** — macOS Contacts names override WhatsApp
-  display names (last-9-digit phone matching).
+- 🎙️ **Voice-note sending** — tap the mic to record, transcode to Opus/Ogg
+  (SwiftOGG), and send a native **PTT (push-to-talk)** voice message.
+- 🎨 **Custom chat wallpaper** — set any image as the background behind a
+  conversation.
+- ▶️ **YouTube link extraction** — YouTube URLs in messages are detected and
+  streamed **inline** via AVPlayer (no browser hop, no watch history by design).
+- 🎵 **Apple Music link extraction** — Apple Music links are resolved and play
+  **inline** in the conversation.
+- 🎬 **Inline video + Picture-in-Picture** — videos play inline and pop out to
+  system **PiP** through a shared coordinator that survives chat switches.
+- 🖼️ **Images & stickers** render inline; other media is downloaded on demand.
+- 📎 **Document drag & drop** — drop a file or document onto a conversation to
+  send it as an attachment.
+- 📄 **Document previews** — open attachments in native **Quick Look**, backed
+  by native in-app preview implementations for common document types.
+- 👤 **Apple Contacts integration** — names from the macOS **Contacts** app
+  override WhatsApp display names (last-9-digit phone matching), so chats show
+  the names you actually saved.
 - 💾 **Local-first storage** — a single SQLite store under Application Support;
   no telemetry, no cloud sync.
 
 <div align="center">
+
+<img src="docs/screenshots/background.png" width="760" alt="Custom chat wallpaper behind a conversation" />
+<br/><sub><b>Custom chat wallpaper</b> behind a conversation</sub>
+
 <table>
 <tr>
-<td align="center"><img src="docs/screenshots/events.png" width="400" alt="Event RSVP card" /><br/><sub><b>Events & RSVPs</b></sub></td>
-<td align="center"><img src="docs/screenshots/location.png" width="400" alt="Send Location picker" /><br/><sub><b>Send Location</b></sub></td>
+<td align="center"><img src="docs/screenshots/location.png" width="430" alt="Send Location picker" /><br/><sub><b>Send Location</b></sub></td>
+<td align="center"><img src="docs/screenshots/events.png" width="220" alt="Event RSVP card" /><br/><sub><b>Events &amp; RSVPs</b></sub></td>
 </tr>
 </table>
 <sub>Screenshots use the built-in mock fixtures (<code>WA_MOCK=1</code>) — no real conversations.</sub>
@@ -82,7 +98,7 @@ file is the only state on disk.
 
 | Layer            | Tech |
 | ---------------- | ---- |
-| UI               | SwiftUI (macOS 14+), AppKit interop, Liquid Glass on macOS 26+ |
+| UI               | SwiftUI (macOS 26+), AppKit interop, Liquid Glass (`glassEffect`) |
 | Engine           | Go 1.25 + whatsmeow, compiled `-buildmode=c-archive` and statically linked |
 | Bridge           | Small C ABI (`engine/cbridge.go`); UTF-8 JSON across the boundary, decoded into Swift `Codable` models |
 | Storage          | `modernc.org/sqlite` (pure-Go); whatsmeow session tables + app tables in one file |
