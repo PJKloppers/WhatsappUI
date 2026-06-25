@@ -34,6 +34,8 @@ file is the only state on disk.
 
 - 🪟 **Native tri-column layout** — icon rail · chat list · conversation,
   following the macOS WhatsApp shape and Apple HIG.
+- ↗️ **Open in a new window** — pop any conversation (or a contact's info pane)
+  out into its own standalone window for side-by-side multitasking.
 - 🧊 **Liquid Glass** — the floating navigation layer (rail, search, filter
   chips, header controls, composer) uses macOS 26's `glassEffect` /
   `GlassEffectContainer`.
@@ -41,8 +43,9 @@ file is the only state on disk.
   any event straight to **Apple Calendar** (EventKit) with one tap. Powered by
   an event-response patch contributed upstream — see
   [whatsmeow dependency](#whatsmeow-dependency).
-- 📍 **Location** — send a live map pin via a built-in MapKit picker; received
-  pins render as interactive maps.
+- 📍 **Location & native Apple Maps** — send a live map pin via a built-in
+  **Apple Maps (MapKit)** picker; received pins render as interactive,
+  native Apple Maps right in the conversation.
 - 🎙️ **Voice-note sending** — tap the mic to record, transcode to Opus/Ogg
   (SwiftOGG), and send a native **PTT (push-to-talk)** voice message.
 - 🎨 **Custom chat wallpaper** — set any image as the background behind a
