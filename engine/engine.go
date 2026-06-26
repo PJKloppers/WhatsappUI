@@ -301,6 +301,86 @@ func (e *Engine) SendLocation(ctx context.Context, to string, lat, lng float64, 
 	return m, nil
 }
 
+// SendEvent creates and sends a WhatsApp event (a scheduled gathering members
+// can RSVP to). The payload arrives as JSON in the same shape as EventDetails —
+// name, optional description, Unix-ms start/end, optional location and join
+// link. Name and a start time are required; everything else is optional. The
+// returned Message carries the event back (media_type == "event") so the
+// outgoing bubble renders immediately. Network-backed; call off the main thread.
+func (e *Engine) SendEvent(ctx context.Context, to, eventJSON string) (Message, error) {
+	var d EventDetails
+	if err := json.Unmarshal([]byte(eventJSON), &d); err != nil {
+		return Message{}, err
+	}
+	if strings.TrimSpace(d.Name) == "" {
+		return Message{}, errors.New("event name is required")
+	}
+	if d.StartTS == 0 {
+		return Message{}, errors.New("event start time is required")
+	}
+	jid, err := resolveJID(to)
+	if err != nil {
+		return Message{}, err
+	}
+	jid = e.canonicalChatJID(ctx, jid)
+
+	ev := &waE2E.EventMessage{
+		Name:      proto.String(d.Name),
+		StartTime: proto.Int64(d.StartTS / 1000),
+	}
+	if d.Description != "" {
+		ev.Description = proto.String(d.Description)
+	}
+	if d.EndTS != 0 {
+		ev.EndTime = proto.Int64(d.EndTS / 1000)
+	}
+	if d.JoinLink != "" {
+		ev.JoinLink = proto.String(d.JoinLink)
+	}
+	// WhatsApp events carry their location as a place name only — attaching a
+	// coordinate pin (DegreesLatitude/Longitude) makes the server reject the
+	// event, so send just the name. The map picker still supplies the name.
+	if d.LocationName != "" {
+		ev.Location = &waE2E.LocationMessage{Name: proto.String(d.LocationName)}
+	}
+
+	// BuildEvent wraps the EventMessage with the message secret recipients need to
+	// encrypt their RSVPs against (whatsmeow stores it automatically on send).
+	resp, err := e.client.SendMessage(ctx, jid, e.client.BuildEvent(ev))
+	if err != nil {
+		return Message{}, err
+	}
+
+	// Normalize the stored event: drop transient fields, the responder's own
+	// (empty) RSVP, and the coordinates (not sent) so the persisted/broadcast
+	// copy matches what recipients receive.
+	stored := d
+	stored.Responses = nil
+	stored.MyResponse = ""
+	stored.Latitude = 0
+	stored.Longitude = 0
+	m := Message{
+		ChatJID:    jid.String(),
+		ID:         resp.ID,
+		SenderJID:  e.SelfJID(),
+		SenderName: "",
+		FromMe:     true,
+		Text:       d.Name,
+		MediaType:  "event",
+		Event:      &stored,
+		TS:         resp.Timestamp.UnixMilli(),
+	}
+	if m.TS == 0 {
+		m.TS = nowMillis()
+	}
+	displayName := e.chatDisplayName(jid, "")
+	if err := upsertMessage(ctx, e.db, m, nil, displayName, jid.Server == types.GroupServer); err != nil {
+		e.logger.Printf("persist sent event: %v", err)
+	}
+	e.hub.Broadcast(Event{Type: "message", Data: m})
+	return m, nil
+}
+
 // SendEventResponse sends an RSVP (response: "going" | "maybe" | "not_going") to
 // a previously-received event message, records the user's own response locally,
 // and returns the refreshed event message. The RSVP is encrypted against the

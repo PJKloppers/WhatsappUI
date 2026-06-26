@@ -520,6 +520,39 @@ final class AppState: ObservableObject {
         }
     }
 
+    /// Sends a WhatsApp event created in the composer's "+" → Create Event sheet.
+    /// `details` carries the name, start/end, optional description, location and
+    /// join link. Mirrors `sendLocation`: mock appends a local event bubble so the
+    /// flow can be exercised offline; live encodes the event to JSON and hands it
+    /// to the engine, then ingests the sent event message.
+    func sendEvent(_ details: EventDetails, to chatID: String) {
+        switch mode {
+        case .mock:
+            let m = Message(chatJID: chatID, id: UUID().uuidString, senderJID: selfJID,
+                            senderName: "", fromMe: true, text: details.name,
+                            mediaType: "event", event: details,
+                            ts: Int64(Date().timeIntervalSince1970 * 1000))
+            messagesByChat[chatID, default: []].append(m)
+        case .live:
+            guard let data = try? JSONEncoder().encode(details),
+                  let eventJSON = String(data: data, encoding: .utf8) else {
+                errorMessage = "Couldn't encode the event."
+                return
+            }
+            Task { [weak self] in
+                guard let self else { return }
+                do {
+                    let sent = try await Task.detached {
+                        try self.engine.sendEvent(to: chatID, eventJSON: eventJSON)
+                    }.value
+                    await MainActor.run { self.ingest(message: sent) }
+                } catch {
+                    await MainActor.run { self.errorMessage = error.localizedDescription }
+                }
+            }
+        }
+    }
+
     /// Sends a recorded voice note. The mic produces an `.m4a`; off the main
     /// thread we convert it to Opus-in-Ogg, derive the waveform, hand it to the
     /// engine as a PTT audio message, and clean up the temp files. In mock mode

@@ -177,6 +177,28 @@ final class EngineBridge {
         throw EngineError.engine("unexpected send response")
     }
 
+    /// Creates and sends a WhatsApp event message. `eventJSON` is the event
+    /// payload in EventDetails JSON shape (name + start_ts required). Network-
+    /// backed; call off the main thread.
+    @discardableResult
+    func sendEvent(to: String, eventJSON: String) throws -> Message {
+        let json = withMutableCString(to) { toPtr in
+            withMutableCString(eventJSON) { evPtr in
+                takeString { WAEngineSendEvent(toPtr, evPtr) }
+            }
+        }
+        guard let data = json.data(using: .utf8) else { throw EngineError.engine("empty response") }
+        if let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+            if let err = obj["error"] as? String { throw EngineError.engine(err) }
+            if let msgObj = obj["message"],
+               let msgData = try? JSONSerialization.data(withJSONObject: msgObj),
+               let msg = try? decoder.decode(Message.self, from: msgData) {
+                return msg
+            }
+        }
+        throw EngineError.engine("unexpected send response")
+    }
+
     /// Downloads a renderable message's media (image/sticker) on demand and
     /// returns the updated message with `mediaPath` set, or nil on failure.
     /// Network-backed; call off the main thread.

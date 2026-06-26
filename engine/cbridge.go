@@ -245,6 +245,25 @@ func parseWaveformCSV(csv string) []byte {
 	return out
 }
 
+//export WAEngineSendEvent
+//
+// Creates and sends a WhatsApp event message. `eventJSON` is the event payload
+// in EventDetails JSON shape (name, description, start_ts, end_ts, join_link,
+// latitude, longitude, location_name); name and start_ts are required. Returns
+// {"message":{...}} with the sent event on success or {"error":"..."}.
+// Network-backed; call off the main thread.
+func WAEngineSendEvent(to *C.char, eventJSON *C.char) *C.char {
+	e := engine()
+	if e == nil {
+		return cstr(`{"error":"engine not started"}`)
+	}
+	m, err := e.SendEvent(context.Background(), C.GoString(to), C.GoString(eventJSON))
+	if err != nil {
+		return jsonResult(map[string]string{"error": err.Error()})
+	}
+	return jsonResult(map[string]any{"message": m})
+}
+
 //export WAEngineSendEventResponse
 //
 // Sends an RSVP to an event message. `response` is "going", "maybe" or

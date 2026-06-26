@@ -26,6 +26,7 @@
 		ABCDE2000000000000000203 /* PiPCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCDE1000000000000000203 /* PiPCoordinator.swift */; };
 		ABCDE2000000000000000103 /* LocationMessageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCDE1000000000000000103 /* LocationMessageView.swift */; };
 		ABCDE2000000000000000151 /* LocationPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCDE1000000000000000151 /* LocationPickerView.swift */; };
+		ABCDE2000000000000000160 /* EventCreatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCDE1000000000000000160 /* EventCreatorView.swift */; };
 		ABCDE2000000000000000150 /* EventMessageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCDE1000000000000000150 /* EventMessageView.swift */; };
 		ABCDE200000000000000000D /* ConversationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCDE100000000000000000D /* ConversationView.swift */; };
 		ABCDE300000000000000000A /* ConversationWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCDE400000000000000000A /* ConversationWindow.swift */; };
@@ -81,6 +82,7 @@
 		ABCDE1000000000000000203 /* PiPCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PiPCoordinator.swift; sourceTree = "<group>"; };
 		ABCDE1000000000000000103 /* LocationMessageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationMessageView.swift; sourceTree = "<group>"; };
 		ABCDE1000000000000000151 /* LocationPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationPickerView.swift; sourceTree = "<group>"; };
+		ABCDE1000000000000000160 /* EventCreatorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventCreatorView.swift; sourceTree = "<group>"; };
 		ABCDE1000000000000000150 /* EventMessageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventMessageView.swift; sourceTree = "<group>"; };
 		ABCDE100000000000000000D /* ConversationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationView.swift; sourceTree = "<group>"; };
 		ABCDE400000000000000000A /* ConversationWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationWindow.swift; sourceTree = "<group>"; };
@@ -150,6 +152,7 @@
 				ABCDE1000000000000000203 /* PiPCoordinator.swift */,
 				ABCDE1000000000000000103 /* LocationMessageView.swift */,
 				ABCDE1000000000000000151 /* LocationPickerView.swift */,
+				ABCDE1000000000000000160 /* EventCreatorView.swift */,
 				ABCDE1000000000000000150 /* EventMessageView.swift */,
 				ABCDE1000000000000000200 /* YouTubeLink.swift */,
 				ABCDE1000000000000000400 /* AppleMusicLink.swift */,
@@ -317,6 +320,7 @@
 				ABCDE2000000000000000203 /* PiPCoordinator.swift in Sources */,
 				ABCDE2000000000000000103 /* LocationMessageView.swift in Sources */,
 				ABCDE2000000000000000151 /* LocationPickerView.swift in Sources */,
+				ABCDE2000000000000000160 /* EventCreatorView.swift in Sources */,
 				ABCDE2000000000000000150 /* EventMessageView.swift in Sources */,
 				ABCDE2000000000000000200 /* YouTubeLink.swift in Sources */,
 				ABCDE2000000000000000400 /* AppleMusicLink.swift in Sources */,

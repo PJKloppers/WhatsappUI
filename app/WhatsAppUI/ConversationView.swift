@@ -27,6 +27,8 @@ struct ConversationView: View {
     @State private var photoItem: PhotosPickerItem?
     /// Drives the MapKit location picker presented from the composer's "+" menu.
     @State private var showLocationPicker = false
+    /// Drives the Create Event sheet presented from the composer's "+" menu.
+    @State private var showEventCreator = false
     /// Owns the in-progress voice-note recording when the mic button is tapped.
     @StateObject private var recorder = VoiceRecorder()
 
@@ -82,6 +84,16 @@ struct ConversationView: View {
                         showLocationPicker = false
                     } onCancel: {
                         showLocationPicker = false
+                    }
+                }
+                .sheet(isPresented: $showEventCreator) {
+                    EventCreatorView { details in
+                        if let chatID = effectiveChatID {
+                            state.sendEvent(details, to: chatID)
+                        }
+                        showEventCreator = false
+                    } onCancel: {
+                        showEventCreator = false
                     }
                 }
         } else {
@@ -257,8 +269,9 @@ struct ConversationView: View {
     }
 
     /// The "+" attachment menu shown to the left of the message field. Offers a
-    /// photo (from the Photos library) or any document (file picker); both land
-    /// in the drop preview sheet so a caption can be added before sending.
+    /// photo (from the Photos library) or any document (file picker) — both land
+    /// in the drop preview sheet so a caption can be added before sending — plus
+    /// a location pin and a "Create Event" sheet that sends a WhatsApp event.
     private var attachButton: some View {
         Menu {
             Button {
@@ -276,6 +289,11 @@ struct ConversationView: View {
             } label: {
                 Label("Location", systemImage: "mappin.and.ellipse")
             }
+            Button {
+                showEventCreator = true
+            } label: {
+                Label("Create Event", systemImage: "calendar.badge.plus")
+            }
         } label: {
             Image(systemName: "plus")
                 .font(.system(size: 18, weight: .bold))
@@ -288,7 +306,7 @@ struct ConversationView: View {
         .menuIndicator(.hidden)
         .fixedSize()
         .liquidGlass(in: Circle(), interactive: true)
-        .help("Attach a photo, document, or location")
+        .help("Attach a photo, document, location, or event")
     }
 
     /// Right-side mic button shown when the field is empty. Tapping it starts a
